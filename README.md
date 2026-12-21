@@ -6,7 +6,7 @@ This is a work in progress. Customer management, applications, the affordability
 
 ![Admin dashboard](docs/screenshots/admin-dashboard.png)
 
-<!-- LIVE DEMO: when the video is up, replace YOUR_VIDEO_ID and delete the comment markers around this block.
+LIVE DEMO: when the video is up, replace YOUR_VIDEO_ID and delete the comment markers around this block.
 
 ## Demo
 
