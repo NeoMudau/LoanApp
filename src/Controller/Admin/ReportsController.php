@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Controller;
+namespace App\Controller\Admin;
 
 use App\Service\LoanService;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -22,7 +23,7 @@ final class ReportsController extends AbstractController
         $this->loanService = $loanService;
     }
     
-    #[Route('/reports', name: 'app_reports')]
+    #[AdminRoute('/reports', name: 'app_reports')]
     public function index(): Response
     {
         return $this->render('reports/index.html.twig', [
@@ -30,7 +31,7 @@ final class ReportsController extends AbstractController
         ]);
     }
 
-    #[Route('/reports/overdue', name: 'overdue_loans')]
+    #[AdminRoute('/reports/overdue', name: 'overdue_loans')]
     public function generateOverdueLoansReport(): Response
     {
         return $this->render('reports/overdue.html.twig', [
