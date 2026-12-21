@@ -222,9 +222,9 @@ class AdminDashboardController extends AbstractDashboardController
             ->setPermission('ROLE_SUPER_ADMIN');
         yield MenuItem::linkToCrud('Users', 'fa fa-user-shield', User::class)
             ->setPermission('ROLE_SUPER_ADMIN');
-        yield MenuItem::linkToRoute('Overdue Loans', 'fa fa-exclamation-triangle', 'overdue_loans');
+        yield MenuItem::linkToRoute('Overdue Loans', 'fa fa-exclamation-triangle', 'admin_overdue_loans');
         yield MenuItem::linkToRoute('Monthly Report', 'fa fa-chart-line', 'admin_monthly_report');
-        yield MenuItem::linkToRoute('Settings', 'fa fa-cogs', 'app_settings')
+        yield MenuItem::linkToRoute('Settings', 'fa fa-cogs', 'admin_settings')
             ->setPermission('ROLE_SUPER_ADMIN');
     }
 

@@ -37,7 +37,7 @@ final class AccessControlTest extends WebTestCase
             '/applicant/loans',
             '/applicant/apply/loans',
             '/profile',
-            '/settings',
+            '/admin/dashboard/settings',
         ];
 
         foreach ($urls as $url) {
