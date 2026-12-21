@@ -21,6 +21,7 @@ use App\Repository\LoanApplicationRepository;
 use Symfony\Component\Routing\Attribute\Route;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
+use App\Controller\Admin\MonthlyReportController;
 
 #[AdminDashboard(routePath: '/admin/dashboard', routeName: 'admin')]
 class AdminDashboardController extends AbstractDashboardController
@@ -222,7 +223,7 @@ class AdminDashboardController extends AbstractDashboardController
         yield MenuItem::linkToCrud('Users', 'fa fa-user-shield', User::class)
             ->setPermission('ROLE_SUPER_ADMIN');
         yield MenuItem::linkToRoute('Overdue Loans', 'fa fa-exclamation-triangle', 'overdue_loans');
-        yield MenuItem::linkToRoute('Monthly Report', 'fa fa-chart-line', 'monthly_report');
+        yield MenuItem::linkToRoute('Monthly Report', 'fa fa-chart-line', 'admin_monthly_report');
         yield MenuItem::linkToRoute('Settings', 'fa fa-cogs', 'app_settings')
             ->setPermission('ROLE_SUPER_ADMIN');
     }
