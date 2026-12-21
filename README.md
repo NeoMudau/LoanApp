@@ -63,11 +63,11 @@ You need PHP 8.2+, Composer and Docker.
 git clone https://github.com/NeoMudau/LoanApp.git
 cd LoanApp
 
-docker compose up -d                          # PostgreSQL on localhost:5434
+docker compose up -d --wait                          # PostgreSQL on localhost:5434
 composer install
 php bin/console tailwind:build               # builds the CSS (not committed)
 php bin/console doctrine:migrations:migrate
-php bin/console doctrine:fixtures:load        # demo accounts
+php bin/console doctrine:fixtures:load        # demo accounts (if it says it will purge say yes)
 symfony serve                                 # or: php -S localhost:8000 -t public
 ```
 
