@@ -65,6 +65,7 @@ cd LoanApp
 
 docker compose up -d                          # PostgreSQL on localhost:5434
 composer install
+php bin/console tailwind:build               # builds the CSS (not committed)
 php bin/console doctrine:migrations:migrate
 php bin/console doctrine:fixtures:load        # demo accounts
 symfony serve                                 # or: php -S localhost:8000 -t public
