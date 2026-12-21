@@ -107,4 +107,10 @@ PHP 8.2, Symfony 7.3, Doctrine ORM and Migrations, PostgreSQL 16 in Docker Compo
 
 I'm Neo Mudau. I built this to work through a real business problem in Symfony: modelling money, state changes over time, and an admin workflow.
 
+## Connect
+
+- **LinkedIn:** [linkedin.com/in/codecraftedneo](https://linkedin.com/in/codecraftedneo)
+- **GitHub:** [github.com/NeoMudau](https://github.com/NeoMudau)
+- **Portfolio:** [neomudau.github.io/neo_mudau-portfolio](https://neomudau.github.io/neo_mudau-portfolio)
+
 <!-- TODO: add LinkedIn or portfolio link and contact email. -->
