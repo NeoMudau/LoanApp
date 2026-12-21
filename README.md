@@ -1,41 +1,49 @@
 # LoanApp
 
-![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)
-![Symfony](https://img.shields.io/badge/Symfony-7.3-000000?logo=symfony)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
-![Status](https://img.shields.io/badge/status-work_in_progress-orange)
+A back office for a small lender. It takes a loan application, works out what the customer can realistically afford, and keeps every loan's balance moving forward month by month. Symfony 7.3, PostgreSQL 16, EasyAdmin.
 
-**A loan management back office: take a customer's application, work out what they can afford, and manage the loan and repayments.**
-
-Built with Symfony and PostgreSQL. Administrators handle customers, loan applications, loans and payments from an EasyAdmin dashboard.
-
-> **Status: work in progress.** Customer management, application intake, and the affordability review are done. Approval, loan creation, repayments and tests are next. Everything unfinished is listed under [Known limitations](#known-limitations) and the [Roadmap](#roadmap).
+This is a work in progress. Customer management, applications, the affordability review and the monthly rollover are built. Approving an application and turning it into a loan automatically is not, and there are no tests yet. The [full list](#whats-not-done-yet) is below.
 
 ![Admin dashboard](docs/screenshots/admin-dashboard.png)
 
-## What it does
+<!-- LIVE DEMO: when the video is up, replace YOUR_VIDEO_ID and delete the comment markers around this block.
 
-A loan officer opens a submitted application and immediately sees what the customer earns, what they spend, and what they can realistically afford to repay.
+## Demo
+
+[![LoanApp walkthrough on YouTube](docs/screenshots/homepage.png)](https://www.youtube.com/watch?v=YOUR_VIDEO_ID)
+
+A short walkthrough: applying for a loan, reviewing it as an admin, and the monthly rollover.
+-->
+
+## How it fits together
+
+A customer registers, completes their profile (employment, salary, monthly expenses) and applies for a loan. An admin opens the application and sees the affordability numbers next to the customer's details. Loans and payments are managed from the admin dashboard, and a scheduled job rolls every open loan forward each month.
 
 ```mermaid
 flowchart LR
-    A[Customer profile<br/>income, expenses, address] --> B[Loan application<br/>SUBMITTED]
-    B --> C[Affordability review<br/>UNDER_REVIEW]
-    C --> D{{Approve / Decline<br/>planned}}
-    D --> E[Loan created<br/>planned]
-    E --> F[Repayments and balance<br/>planned]
+    A[Customer profile] --> B[Loan application]
+    B --> C[Admin review<br/>SUBMITTED to UNDER_REVIEW]
+    C -. not built .-> D[Approve or decline]
+    D -. not built .-> E[Loan]
+    E --> F[Payments]
+    F --> G[Monthly rollover]
 ```
 
-Solid boxes are built; the diamond and everything after it are on the roadmap.
+Dotted arrows are the gap. Today an admin creates the loan by hand once an application looks fine.
 
-## Highlights
+## Three things worth reading in the code
 
-- **Affordability assessment.** Calculates monthly income, total expenses and disposable income, then shows 30%, 40% and 50% scenarios so the reviewer can judge how much repayment is sensible.
-- **Applications are separate from loans.** An application is a request, a loan is a commitment. Keeping them as different entities means a declined application never pollutes loan data, and approval becomes one explicit step.
-- **Explicit status workflow.** Applications move through defined states (`SUBMITTED` → `UNDER_REVIEW`), with approval and decline to follow.
-- **Customer profile completeness checks.** Addresses, employment details and monthly expenses are captured so reviews rest on complete data.
-- **Security.** Registration, email verification, a custom Symfony authenticator, and a role hierarchy for users, admins and super admins.
-- **Reproducible setup.** Dockerised PostgreSQL 16, Doctrine Migrations, and fixtures for demo data.
+**Applications and loans are separate tables.** An application is a request and a loan is a commitment, so a declined application never touches loan data. The cost is one extra step when approving, which is the step I haven't built yet.
+
+**The affordability check is one small service.** `LoanAffordabilityService` takes salary minus total monthly expenses to get disposable income (never negative when sizing repayments), then shows 30%, 40% and 50% of it as a monthly repayment and as total capacity over the requested term. It has no framework dependencies, so it is the first thing I plan to unit test.
+
+**The monthly rollover handles three cases.** `Loan::rolloverMonth()` compares what the customer paid that month with that month's interest:
+
+- Paid less than the interest: the shortfall is added to the principal and the loan is extended a month.
+- Paid exactly the interest: the balance holds and the loan is extended.
+- Paid more: the extra comes off the principal. If it clears the loan, the loan closes and any overpayment is flagged as a refund.
+
+It skips loans already processed this month, so running it twice doesn't charge twice. In development the schedule fires every minute so the behaviour is easy to watch. The real monthly cron (`0 0 1 * *`) is in `LoanRolloverSchedule.php`, commented out.
 
 ## Screenshots
 
@@ -47,91 +55,58 @@ Solid boxes are built; the diamond and everything after it are on the roadmap.
 |---|---|
 | ![Loan details](docs/screenshots/loan-details.png) | ![Reports page](docs/screenshots/reports.png) |
 
-> The reports page currently mixes live and demonstration figures. See [Known limitations](#known-limitations).
-
-## Tech stack
-
-| Area | Technology |
-|---|---|
-| Language and framework | PHP 8.2+, Symfony 7.3 |
-| Persistence | Doctrine ORM, Doctrine Migrations, Doctrine Fixtures |
-| Database | PostgreSQL 16 (Docker Compose) |
-| Admin UI | EasyAdmin 4 |
-| Front end | Twig, Chart.js |
-
 ## Quick start
 
-**You need:** PHP 8.2+, Composer, Docker.
+You need PHP 8.2+, Composer and Docker.
 
 ```bash
 git clone https://github.com/NeoMudau/LoanApp.git
 cd LoanApp
 
-docker compose up -d                              # PostgreSQL on localhost:5434
+docker compose up -d                          # PostgreSQL on localhost:5434
 composer install
 php bin/console doctrine:migrations:migrate
-php bin/console doctrine:fixtures:load            # demo data
-symfony serve                                     # or: php -S localhost:8000 -t public
+php bin/console doctrine:fixtures:load        # demo accounts
+symfony serve                                 # or: php -S localhost:8000 -t public
 ```
 
-Open <http://localhost:8000/login>.
+Then open <http://localhost:8000/login>.
 
-<details>
-<summary>Local database details and notes</summary>
+Demo logins, created by the fixtures (development only):
 
-- Development database: `loanshark_db`, user `loan`, password `loan1234`, port `5434`. **Local development only. Never reuse these credentials anywhere real.**
-- Do not use `doctrine:schema:create` in place of migrations. Migration coverage for the full schema is still being verified.
-- Verification emails are not sent in the default development setup.
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@gmail.com | admin1234 |
+| Super admin | superadmin@gmail.com | admin1234 |
 
-</details>
+The local database is `loanshark_db` with user `loan` and password `loan1234`. These are throwaway development credentials. Verification emails are not sent by default (`MAILER_DSN=null://null`), so register new customer accounts only after pointing the mailer at Mailpit, which `compose.yaml` already starts.
 
-### Demo access
+## What's built
 
-Demo accounts are created by the fixtures. <!-- TODO: add a demo admin email and password here, dev-only, so reviewers can log in without reading the fixture code. -->
+- Customers with addresses, employment details, monthly expenses, history notes and archiving
+- Registration with email verification, login, and a role hierarchy (user, admin, super admin)
+- Applicant area: complete a profile, apply for a loan, see your own loans
+- Admin area (EasyAdmin 4): customers, loans, payments, history, archived customers, users, plus a custom application list and review page
+- Affordability review and the `SUBMITTED` to `UNDER_REVIEW` step
+- Monthly rollover through Symfony Scheduler and Messenger, plus a console command, `app:loan:rollover`
+- Reports with Chart.js, and a public site (home, contact, careers, loan terms)
 
-## Known limitations
+## What's not done yet
 
-Honest list of what is not finished yet:
+- Approve and decline, and creating the loan from an approved application
+- Calculating interest, total payback and instalments for a new loan. Today those figures are entered by the admin.
+- Parts of the dashboard and reports still show demonstration figures instead of live queries
+- No automated tests. A manual console command, `app:test-loan-affordability`, is the only check on the affordability maths so far.
+- No CI
 
-- Application approval and decline are not implemented, so approved applications do not yet become loans.
-- Loan calculations (interest, total payback, monthly instalment) are incomplete.
-- Repayment processing and automatic balance updates are not finished.
-- Some dashboard and report figures are static demonstration data rather than live database records.
-- Scheduled calculations such as debt accumulation run at accelerated intervals in development instead of monthly.
-- Migrations need verifying against all entities and relationships.
-- No automated tests yet.
+Next up: the approval workflow, then PHPUnit tests for the affordability service and the rollover cases, then a GitHub Actions run.
 
-## Roadmap
+## Built with
 
-**Done**
-
-- [x] Customer management, history notes and archiving
-- [x] Addresses, employment details and monthly expenses
-- [x] Profile completion checks
-- [x] Loan application submission
-- [x] Admin application list and review page
-- [x] Disposable income calculation and 30/40/50% scenarios
-- [x] `SUBMITTED` → `UNDER_REVIEW` workflow
-- [x] Registration, email verification, login and roles
-
-**Next**
-
-- [ ] Approve and decline workflow
-- [ ] Create loans from approved applications
-- [ ] Loan calculation service (interest, total payback, instalment)
-- [ ] Repayment schedule and balance updates
-- [ ] Overdue loan detection
-- [ ] Reports from live data
-- [ ] Borrower area
-- [ ] Complete migrations
-- [ ] PHPUnit tests and a GitHub Actions workflow
-
-## Tests
-
-Not yet implemented. PHPUnit tests and a CI workflow are the next engineering priority after the approval workflow.
+PHP 8.2, Symfony 7.3, Doctrine ORM and Migrations, PostgreSQL 16 in Docker Compose, EasyAdmin 4, Twig, Tailwind, Chart.js (Symfony UX), Symfony Scheduler and Messenger.
 
 ## About
 
-Built by **Neo Mudau**, as a hands-on project to practise Symfony, Doctrine and relational modelling on a realistic business domain.
+I'm Neo Mudau. I built this to work through a real business problem in Symfony: modelling money, state changes over time, and an admin workflow.
 
-<!-- TODO: add LinkedIn or portfolio link and a contact email. -->
+<!-- TODO: add LinkedIn or portfolio link and contact email. -->
