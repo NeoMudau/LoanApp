@@ -33,7 +33,6 @@ security:
     access_control:
         - { path: ^/super-admin, roles: ROLE_SUPER_ADMIN }
         - { path: ^/admin, roles: ROLE_ADMIN }
-        - { path: ^/(reports|monthly), roles: ROLE_ADMIN }
         - { path: ^/(applicant|profile|settings), roles: ROLE_USER }
     
     role_hierarchy:
