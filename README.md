@@ -2,7 +2,7 @@
 
 A back office for a small lender. It takes a loan application, works out what the customer can realistically afford, and keeps every loan's balance moving forward month by month. Symfony 7.3, PostgreSQL 16, EasyAdmin.
 
-This is a work in progress. Customer management, applications, the affordability review and the monthly rollover are built. Approving an application and turning it into a loan automatically is not, and there are no tests yet. The [full list](#whats-not-done-yet) is below.
+This is a work in progress. Customer management, applications, the affordability review and the monthly rollover are built. Approving an application and turning it into a loan automatically is not, and test coverage is thin so far. The [full list](#whats-not-done-yet) is below.
 
 ![Admin dashboard](docs/screenshots/admin-dashboard.png)
 
@@ -55,7 +55,7 @@ It skips loans already processed this month, so running it twice doesn't charge 
 |---|---|
 | ![Loan details](docs/screenshots/loan-details.png) | ![Reports page](docs/screenshots/reports.png) |
 
-## Quick start
+## Run it locally
 
 You need PHP 8.2+, Composer and Docker.
 
@@ -79,7 +79,7 @@ Demo logins, created by the fixtures (development only):
 | Admin | admin@gmail.com | admin1234 |
 | Super admin | superadmin@gmail.com | admin1234 |
 
-The local database is `loanshark_db` with user `loan` and password `loan1234`. These are throwaway development credentials. Verification emails are not sent by default (`MAILER_DSN=null://null`), so register new customer accounts only after pointing the mailer at Mailpit, which `compose.yaml` already starts.
+The local database is `loanshark_db` with user `loan` and password `loan1234`. These are throwaway development credentials. Email goes to Mailpit, which `docker compose up` also starts. After registering a customer account, read the verification email at <http://localhost:8025>.
 
 ## What's built
 
@@ -96,7 +96,7 @@ The local database is `loanshark_db` with user `loan` and password `loan1234`. T
 - Approve and decline, and creating the loan from an approved application
 - Calculating interest, total payback and instalments for a new loan. Today those figures are entered by the admin.
 - Parts of the dashboard and reports still show demonstration figures instead of live queries
-- No automated tests. A manual console command, `app:test-loan-affordability`, is the only check on the affordability maths so far.
+- Thin test coverage. PHPUnit checks that private routes redirect anonymous visitors to the login page. The affordability maths and the rollover have no tests yet; a manual console command, `app:test-loan-affordability`, is the only check on the affordability maths.
 - No CI
 
 Next up: the approval workflow, then PHPUnit tests for the affordability service and the rollover cases, then a GitHub Actions run.
