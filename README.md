@@ -10,10 +10,9 @@ This is a work in progress. Customer management, applications, the affordability
 
 ## Demo
 
-[![LoanApp walkthrough on YouTube](docs/screenshots/homepage.png)](https://www.youtube.com/watch?v=YOUR_VIDEO_ID)
+[![LoanApp walkthrough on YouTube](docs/screenshots/homepage.png)](https://youtu.be/cIkaVLpdMxM)
 
 A short walkthrough: applying for a loan, reviewing it as an admin, and the monthly rollover.
--->
 
 ## How it fits together
 
