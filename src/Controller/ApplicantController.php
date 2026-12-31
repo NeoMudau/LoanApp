@@ -33,7 +33,7 @@ final class ApplicantController extends AbstractController
             'totalLoans'  => $loanRepository->countLoansByCustomer($customerId),
             'activeLoans' => $loanRepository->countActiveLoansByCustomer($customerId),
             'closedLoans' => $loanRepository->countClosedLoansByCustomer($customerId),
-            'overdueLoans'=> $loanRepository->countOverdueLoans(),
+            'overdueLoans'=> $loanRepository->countOverdueLoansByCustomer($customer),
         ]);
     }
 }
