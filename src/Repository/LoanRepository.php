@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Entity\Customer;
 use App\Entity\Loan;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -50,6 +51,18 @@ class LoanRepository extends ServiceEntityRepository
             ->select('COUNT(l.id)')
             ->where('l.status = :status')
             ->setParameter('status', 'OVERDUE')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    public function countOverdueLoansByCustomer(Customer $customer): int
+    {
+        return (int) $this->createQueryBuilder('l')
+            ->select('COUNT(l.id)')
+            ->where('l.status = :status')
+            ->andWhere('l.customer_id = :customer')
+            ->setParameter('status', 'OVERDUE')
+            ->setParameter('customer', $customer)
             ->getQuery()
             ->getSingleScalarResult();
     }
